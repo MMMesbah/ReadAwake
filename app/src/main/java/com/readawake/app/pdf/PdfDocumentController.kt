@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.util.LruCache
+import androidx.core.graphics.createBitmap
 import java.io.File
 import java.io.IOException
 import kotlin.math.roundToInt
@@ -178,11 +179,7 @@ class PdfDocumentController(context: Context) {
                         renderWidth = (renderHeight / ratio).roundToInt().coerceAtLeast(1)
                     }
 
-                    val bitmap = Bitmap.createBitmap(
-                        renderWidth,
-                        renderHeight,
-                        Bitmap.Config.ARGB_8888
-                    )
+                    val bitmap = createBitmap(renderWidth, renderHeight)
                     bitmap.eraseColor(Color.WHITE)
                     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
 
