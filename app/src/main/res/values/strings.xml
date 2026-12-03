@@ -63,6 +63,15 @@
     <string name="settings_section_about">About</string>
     <string name="version_format">Version %1$s</string>
     <string name="developed_by_credit">Developed by Masud Mesbah</string>
+    <string name="check_for_updates">Check for Updates</string>
+    <string name="checking_for_updates">Checking…</string>
+    <string name="update_up_to_date">You\'re up to date!</string>
+    <string name="update_check_failed">Could not check for updates. Please verify your internet connection.</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_dialog_message_format">ReadAwake v%1$s is available to download.</string>
+    <string name="update_download_action">Download Update</string>
+    <string name="update_later_action">Later</string>
+    <string name="update_open_failed">Unable to open update download link.</string>
 
     <string name="widget_label">ReadAwake</string>
     <string name="widget_description">One-tap toggle to keep your screen awake while reading</string>

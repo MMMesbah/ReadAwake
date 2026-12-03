@@ -14,11 +14,21 @@ import com.readawake.app.data.KeepAwakeController
 import com.readawake.app.data.KeepAwakeState
 import com.readawake.app.data.ScreenWakeMode
 import com.readawake.app.data.ToggleOutcome
+import com.readawake.app.data.UpdateCheckResult
+import com.readawake.app.data.UpdateChecker
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class UpdateDialogUiState(
+    val isChecking: Boolean = false,
+    val availableUpdate: UpdateCheckResult.UpdateAvailable? = null
+)
 
 sealed interface ReadAwakeEvent {
     data object RequestNotificationPermissionAndStart : ReadAwakeEvent
@@ -30,6 +40,9 @@ class ReadAwakeViewModel(application: Application) : AndroidViewModel(applicatio
     private val controller = KeepAwakeController.getInstance(application)
 
     val uiState: StateFlow<KeepAwakeState> = controller.state
+
+    private val _updateState = MutableStateFlow(UpdateDialogUiState())
+    val updateState: StateFlow<UpdateDialogUiState> = _updateState.asStateFlow()
 
     private val _events = MutableSharedFlow<ReadAwakeEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<ReadAwakeEvent> = _events.asSharedFlow()
@@ -89,6 +102,38 @@ class ReadAwakeViewModel(application: Application) : AndroidViewModel(applicatio
             R.string.widget_pin_unsupported
         }
         emitEvent(ReadAwakeEvent.ShowMessage(messageRes))
+    }
+
+    fun onCheckForUpdatesClicked() {
+        if (_updateState.value.isChecking) return
+        _updateState.update { it.copy(isChecking = true) }
+
+        viewModelScope.launch {
+            when (val result = UpdateChecker.checkForUpdates()) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    _updateState.value = UpdateDialogUiState(
+                        isChecking = false,
+                        availableUpdate = result
+                    )
+                }
+                UpdateCheckResult.UpToDate -> {
+                    _updateState.update { it.copy(isChecking = false) }
+                    emitEvent(ReadAwakeEvent.ShowMessage(R.string.update_up_to_date))
+                }
+                UpdateCheckResult.Error -> {
+                    _updateState.update { it.copy(isChecking = false) }
+                    emitEvent(ReadAwakeEvent.ShowMessage(R.string.update_check_failed))
+                }
+            }
+        }
+    }
+
+    fun onDismissUpdateDialog() {
+        _updateState.update { it.copy(availableUpdate = null) }
+    }
+
+    fun onUpdateDownloadOpenFailed() {
+        emitEvent(ReadAwakeEvent.ShowMessage(R.string.update_open_failed))
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

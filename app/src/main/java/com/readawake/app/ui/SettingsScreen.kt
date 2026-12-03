@@ -1,8 +1,5 @@
 package com.readawake.app.ui
 
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,9 +24,13 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -39,24 +40,25 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.readawake.app.BuildConfig
 import com.readawake.app.R
 import com.readawake.app.data.AppThemeMode
 import com.readawake.app.data.AwakeMode
@@ -68,14 +70,57 @@ import com.readawake.app.ui.theme.ReadAwakeTheme
 @Composable
 fun SettingsScreen(
     state: KeepAwakeState,
+    updateState: UpdateDialogUiState,
     snackbarHostState: SnackbarHostState,
     onBackClicked: () -> Unit,
     onThemeModeSelected: (AppThemeMode) -> Unit,
     onDefaultDurationSelected: (AwakeMode) -> Unit,
     onScreenWakeModeSelected: (ScreenWakeMode) -> Unit,
     onAddWidgetClicked: () -> Unit,
+    onCheckForUpdatesClicked: () -> Unit,
+    onDismissUpdateDialog: () -> Unit,
+    onDownloadUpdateClicked: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val availableUpdate = updateState.availableUpdate
+    if (availableUpdate != null) {
+        AlertDialog(
+            onDismissRequest = onDismissUpdateDialog,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.SystemUpdate,
+                    contentDescription = null
+                )
+            },
+            title = {
+                Text(text = stringResource(R.string.update_dialog_title))
+            },
+            text = {
+                Text(
+                    text = stringResource(
+                        R.string.update_dialog_message_format,
+                        availableUpdate.latestVersion
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDownloadUpdateClicked(availableUpdate.downloadUrl)
+                        onDismissUpdateDialog()
+                    }
+                ) {
+                    Text(text = stringResource(R.string.update_download_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissUpdateDialog) {
+                    Text(text = stringResource(R.string.update_later_action))
+                }
+            }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -134,7 +179,10 @@ fun SettingsScreen(
                     onAddWidgetClicked = onAddWidgetClicked
                 )
 
-                AboutSection()
+                AboutSection(
+                    isCheckingForUpdates = updateState.isChecking,
+                    onCheckForUpdatesClicked = onCheckForUpdatesClicked
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -326,10 +374,10 @@ private fun HomeScreenWidgetSection(
 }
 
 @Composable
-private fun AboutSection() {
-    val context = LocalContext.current
-    val versionName = remember(context) { getAppVersionName(context) }
-
+private fun AboutSection(
+    isCheckingForUpdates: Boolean,
+    onCheckForUpdatesClicked: () -> Unit
+) {
     Column {
         SectionHeader(title = stringResource(R.string.settings_section_about))
         ElevatedCard(
@@ -337,53 +385,65 @@ private fun AboutSection() {
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        text = stringResource(R.string.version_format, versionName),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(R.string.developed_by_credit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = stringResource(R.string.version_format, BuildConfig.VERSION_NAME),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.developed_by_credit),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = onCheckForUpdatesClicked,
+                    enabled = !isCheckingForUpdates,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isCheckingForUpdates) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Text(text = stringResource(R.string.checking_for_updates))
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.SystemUpdate,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(18.dp)
+                        )
+                        Text(text = stringResource(R.string.check_for_updates))
+                    }
                 }
             }
         }
-    }
-}
-
-private fun getAppVersionName(context: Context): String {
-    return try {
-        val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.packageManager.getPackageInfo(
-                context.packageName,
-                PackageManager.PackageInfoFlags.of(0)
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            context.packageManager.getPackageInfo(context.packageName, 0)
-        }
-        packageInfo.versionName ?: "1.0.0"
-    } catch (_: Exception) {
-        "1.0.0"
     }
 }
 
@@ -447,12 +507,16 @@ private fun SettingsScreenPreview() {
                 themeMode = AppThemeMode.SYSTEM,
                 screenWakeMode = ScreenWakeMode.KEEP_BRIGHT
             ),
+            updateState = UpdateDialogUiState(),
             snackbarHostState = SnackbarHostState(),
             onBackClicked = {},
             onThemeModeSelected = {},
             onDefaultDurationSelected = {},
             onScreenWakeModeSelected = {},
-            onAddWidgetClicked = {}
+            onAddWidgetClicked = {},
+            onCheckForUpdatesClicked = {},
+            onDismissUpdateDialog = {},
+            onDownloadUpdateClicked = {}
         )
     }
 }

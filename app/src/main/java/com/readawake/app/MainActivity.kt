@@ -3,6 +3,7 @@ package com.readawake.app
 import android.Manifest
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.readawake.app.data.AppThemeMode
 import com.readawake.app.tile.ReadAwakeTileService
@@ -67,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val updateState by viewModel.updateState.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (uiState.themeMode) {
                 AppThemeMode.SYSTEM -> systemDark
@@ -151,6 +154,7 @@ class MainActivity : ComponentActivity() {
                         ReadAwakeDestination.SETTINGS -> {
                             SettingsScreen(
                                 state = uiState,
+                                updateState = updateState,
                                 snackbarHostState = snackbarHostState,
                                 onBackClicked = {
                                     destination = ReadAwakeDestination.HOME
@@ -158,7 +162,10 @@ class MainActivity : ComponentActivity() {
                                 onThemeModeSelected = viewModel::onThemeModeSelected,
                                 onDefaultDurationSelected = viewModel::onModeSelected,
                                 onScreenWakeModeSelected = viewModel::onScreenWakeModeSelected,
-                                onAddWidgetClicked = ::requestPinHomeWidget
+                                onAddWidgetClicked = ::requestPinHomeWidget,
+                                onCheckForUpdatesClicked = viewModel::onCheckForUpdatesClicked,
+                                onDismissUpdateDialog = viewModel::onDismissUpdateDialog,
+                                onDownloadUpdateClicked = ::openUpdateDownloadUrl
                             )
                         }
                     }
@@ -187,6 +194,17 @@ class MainActivity : ComponentActivity() {
             ) == PackageManager.PERMISSION_GRANTED
         } else {
             true
+        }
+    }
+
+    private fun openUpdateDownloadUrl(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.onUpdateDownloadOpenFailed()
         }
     }
 
