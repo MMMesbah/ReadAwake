@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReadAwake</string>
+    <string name="tile_label">ReadAwake</string>
+    <string name="tile_subtitle_off">Off</string>
+    <string name="tile_state_on_format">On, %1$s</string>
+    <string name="tile_state_off">Off</string>
+
+    <string name="screen_awake_on">Screen Awake: ON</string>
+    <string name="screen_awake_off">Screen Awake: OFF</string>
+    <string name="status_caption_off">System screen timeout remains untouched</string>
+    <string name="status_caption_indefinite">Keeping your screen awake until turned off</string>
+    <string name="status_caption_timed_format">Auto-stops after %1$s · %2$s remaining</string>
+    <string name="active_mode_format">Active preset: %1$s</string>
+
+    <string name="preset_section_label">Keep awake for</string>
+    <string name="mode_15_min">15 min</string>
+    <string name="mode_30_min">30 min</string>
+    <string name="mode_60_min">1 hr</string>
+    <string name="mode_indefinite">Indefinite</string>
+
+    <string name="notification_channel_name">Screen Awake Service</string>
+    <string name="notification_channel_description">Shows when ReadAwake is keeping your screen awake</string>
+    <string name="notification_title">ReadAwake is keeping your screen on</string>
+    <string name="notification_text_indefinite">Active mode: Indefinite</string>
+    <string name="notification_text_timed_format">Active mode: %1$s (auto-stops)</string>
+    <string name="notification_turn_off">Turn Off</string>
+
+    <string name="add_to_quick_settings">Add to Quick Settings</string>
+    <string name="qs_tile_added">ReadAwake tile added to Quick Settings</string>
+    <string name="qs_tile_already_added">ReadAwake tile is already in Quick Settings</string>
+    <string name="qs_tile_not_added">Quick Settings tile was not added</string>
+    <string name="qs_tile_error">Unable to request Quick Settings tile</string>
+    <string name="qs_legacy_hint">You can add ReadAwake from your Quick Settings edit panel.</string>
+
+    <string name="toggle_turn_on">Turn on Screen Awake</string>
+    <string name="toggle_turn_off">Turn off Screen Awake</string>
+    <string name="service_start_error">Could not start ReadAwake service.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_open">Open settings</string>
+    <string name="navigate_back">Back</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="settings_section_awake_mode">Awake Mode</string>
+    <string name="settings_default_duration">Default Duration</string>
+    <string name="settings_screen_mode">Screen Mode</string>
+    <string name="screen_mode_bright">Keep Bright</string>
+    <string name="screen_mode_bright_desc">Maintains full reading brightness</string>
+    <string name="screen_mode_dim">Allow Dim</string>
+    <string name="screen_mode_dim_desc">Keeps screen awake while allowing dimming</string>
+
+    <string name="settings_section_widget">Home Screen Widget</string>
+    <string name="widget_section_description">Toggle ReadAwake with one tap directly from your home screen.</string>
+    <string name="add_widget_button">Add Widget to Home Screen</string>
+    <string name="widget_pin_requested">Pin request sent — confirm on your home screen.</string>
+    <string name="widget_pin_unsupported">Your launcher does not support in-app pinning. Long-press your home screen and choose Widgets -> ReadAwake.</string>
+
+    <string name="settings_section_about">About</string>
+    <string name="version_format">Version %1$s</string>
+    <string name="developed_by_credit">Developed by Masud Mesbah</string>
+
+    <string name="widget_label">ReadAwake</string>
+    <string name="widget_description">One-tap toggle to keep your screen awake while reading</string>
+    <string name="widget_status_on">ON</string>
+    <string name="widget_status_off">OFF</string>
+</resources>

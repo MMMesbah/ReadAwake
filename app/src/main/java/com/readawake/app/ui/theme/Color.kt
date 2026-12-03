@@ -1,0 +1,46 @@
+package com.readawake.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Warm amber reading-inspired Material 3 fallback palette
+val AmberPrimaryLight = Color(0xFF8A5000)
+val AmberOnPrimaryLight = Color(0xFFFFFFFF)
+val AmberPrimaryContainerLight = Color(0xFFFFDCBA)
+val AmberOnPrimaryContainerLight = Color(0xFF2C1600)
+val AmberSecondaryLight = Color(0xFF725A42)
+val AmberOnSecondaryLight = Color(0xFFFFFFFF)
+val AmberSecondaryContainerLight = Color(0xFFFEDDBE)
+val AmberOnSecondaryContainerLight = Color(0xFF291806)
+val AmberBackgroundLight = Color(0xFFFFFBF7)
+val AmberOnBackgroundLight = Color(0xFF211A13)
+val AmberSurfaceLight = Color(0xFFFFFBF7)
+val AmberOnSurfaceLight = Color(0xFF211A13)
+val AmberSurfaceVariantLight = Color(0xFFF1E0D0)
+val AmberOnSurfaceVariantLight = Color(0xFF50453A)
+val AmberOutlineLight = Color(0xFF827568)
+val AmberOutlineVariantLight = Color(0xFFD4C4B5)
+
+val AmberPrimaryDark = Color(0xFFFFB86B)
+val AmberOnPrimaryDark = Color(0xFF492900)
+val AmberPrimaryContainerDark = Color(0xFF693C00)
+val AmberOnPrimaryContainerDark = Color(0xFFFFDCBA)
+val AmberSecondaryDark = Color(0xFFE1C1A3)
+val AmberOnSecondaryDark = Color(0xFF402C18)
+val AmberSecondaryContainerDark = Color(0xFF59422C)
+val AmberOnSecondaryContainerDark = Color(0xFFFEDDBE)
+val AmberBackgroundDark = Color(0xFF17120D)
+val AmberOnBackgroundDark = Color(0xFFEEE0D4)
+val AmberSurfaceDark = Color(0xFF17120D)
+val AmberOnSurfaceDark = Color(0xFFEEE0D4)
+val AmberSurfaceVariantDark = Color(0xFF50453A)
+val AmberOnSurfaceVariantDark = Color(0xFFD4C4B5)
+val AmberOutlineDark = Color(0xFF9D8E81)
+val AmberOutlineVariantDark = Color(0xFF50453A)
+
+// Dedicated warm amber highlight colors for the centerpiece toggle button
+val AwakeGlowAmber = Color(0xFFFFB300)
+val AwakeButtonBorderLight = Color(0xFFE08E00)
+val AwakeButtonBorderDark = Color(0xFFFFCA28)
+val AwakeIconOnAmber = Color(0xFF2C1600)
+val AwakeHaloLight = Color(0x38FFB300)
+val AwakeHaloDark = Color(0x33FFC107)
