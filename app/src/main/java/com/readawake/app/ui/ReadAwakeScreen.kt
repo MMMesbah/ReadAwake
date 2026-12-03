@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +46,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -87,6 +89,7 @@ fun ReadAwakeScreen(
     snackbarHostState: SnackbarHostState,
     onToggleClicked: () -> Unit,
     onModeSelected: (AwakeMode) -> Unit,
+    onOpenPdfClicked: () -> Unit,
     onAddQuickSettingsTileClicked: () -> Unit,
     onOpenSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
@@ -145,11 +148,24 @@ fun ReadAwakeScreen(
                 onModeSelected = onModeSelected
             )
 
+            Spacer(modifier = Modifier.height(22.dp))
+
+            FilledTonalButton(onClick = onOpenPdfClicked) {
+                Icon(
+                    imageVector = Icons.Rounded.PictureAsPdf,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .size(18.dp)
+                )
+                Text(text = stringResource(R.string.open_pdf_button))
+            }
+
             Spacer(modifier = Modifier.weight(1f, fill = true))
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                FilledTonalButton(
+                OutlinedButton(
                     onClick = onAddQuickSettingsTileClicked
                 ) {
                     Icon(
@@ -448,6 +464,7 @@ private fun ReadAwakeActiveLightPreview() {
             snackbarHostState = SnackbarHostState(),
             onToggleClicked = {},
             onModeSelected = {},
+            onOpenPdfClicked = {},
             onAddQuickSettingsTileClicked = {},
             onOpenSettingsClicked = {}
         )
@@ -467,6 +484,7 @@ private fun ReadAwakeInactiveDarkPreview() {
             snackbarHostState = SnackbarHostState(),
             onToggleClicked = {},
             onModeSelected = {},
+            onOpenPdfClicked = {},
             onAddQuickSettingsTileClicked = {},
             onOpenSettingsClicked = {}
         )
