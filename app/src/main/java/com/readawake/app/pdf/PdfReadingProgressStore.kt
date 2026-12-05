@@ -31,6 +31,33 @@ object PdfPageUtils {
             .digest(documentUri.toByteArray(Charsets.UTF_8))
         return digest.joinToString(separator = "") { "%02x".format(it) }
     }
+
+    /**
+     * Computes `width / height` aspect ratio matching Compose's `Modifier.aspectRatio`.
+     */
+    fun computeWidthToHeightRatio(pageWidth: Int, pageHeight: Int): Float =
+        (pageWidth.toFloat() / pageHeight.toFloat().coerceAtLeast(1f)).coerceIn(0.28f, 3.0f)
+
+    /**
+     * Computes bounded bitmap render dimensions preserving the page's natural orientation.
+     */
+    fun computeRenderDimensions(
+        pageWidth: Int,
+        pageHeight: Int,
+        targetWidthPx: Int,
+        minWidthPx: Int = 720,
+        maxWidthPx: Int = 1440,
+        maxHeightPx: Int = 2400
+    ): Pair<Int, Int> {
+        val widthToHeight = computeWidthToHeightRatio(pageWidth, pageHeight)
+        var renderWidth = targetWidthPx.coerceIn(minWidthPx, maxWidthPx)
+        var renderHeight = kotlin.math.round(renderWidth / widthToHeight).toInt().coerceAtLeast(1)
+        if (renderHeight > maxHeightPx) {
+            renderHeight = maxHeightPx
+            renderWidth = kotlin.math.round(renderHeight * widthToHeight).toInt().coerceAtLeast(1)
+        }
+        return renderWidth to renderHeight
+    }
 }
 
 interface PdfPreferencesBackend {

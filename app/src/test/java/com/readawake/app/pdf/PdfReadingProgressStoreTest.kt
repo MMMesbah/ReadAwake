@@ -66,6 +66,26 @@ class PdfReadingProgressStoreTest {
         assertTrue(reopened.isNightReadingModeEnabled())
     }
 
+    @Test
+    fun `computes Compose width-to-height ratio and preserves portrait dimensions`() {
+        // Portrait A4 (595 x 842) -> width / height ~ 0.707f
+        val portraitRatio = PdfPageUtils.computeWidthToHeightRatio(595, 842)
+        assertTrue(portraitRatio in 0.70f..0.71f)
+
+        val (renderWidth, renderHeight) = PdfPageUtils.computeRenderDimensions(
+            pageWidth = 595,
+            pageHeight = 842,
+            targetWidthPx = 1080
+        )
+        assertEquals(1080, renderWidth)
+        assertTrue("Expected portrait renderHeight > renderWidth", renderHeight > renderWidth)
+        assertTrue(renderHeight in 1525..1535)
+
+        // Landscape slide (1920 x 1080) -> width / height ~ 1.778f
+        val landscapeRatio = PdfPageUtils.computeWidthToHeightRatio(1920, 1080)
+        assertTrue(landscapeRatio in 1.77f..1.78f)
+    }
+
     private class InMemoryPdfPreferencesBackend : PdfPreferencesBackend {
         private val ints = mutableMapOf<String, Int>()
         private val booleans = mutableMapOf<String, Boolean>()

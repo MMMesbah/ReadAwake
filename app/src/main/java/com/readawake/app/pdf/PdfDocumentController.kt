@@ -11,7 +11,6 @@ import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import java.io.File
 import java.io.IOException
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -119,7 +118,7 @@ class PdfDocumentController(context: Context) {
 
             val firstAspectRatio = try {
                 openedRenderer.openPage(0).use { page ->
-                    computeAspectRatio(page.width, page.height).also { ratio ->
+                    PdfPageUtils.computeWidthToHeightRatio(page.width, page.height).also { ratio ->
                         aspectRatioCache[0] = ratio
                     }
                 }
@@ -169,22 +168,24 @@ class PdfDocumentController(context: Context) {
                 activeRenderer.openPage(pageIndex).use { page ->
                     val pageWidth = page.width.coerceAtLeast(1)
                     val pageHeight = page.height.coerceAtLeast(1)
-                    val ratio = computeAspectRatio(pageWidth, pageHeight)
-                    aspectRatioCache[pageIndex] = ratio
+                    val widthToHeightRatio = PdfPageUtils.computeWidthToHeightRatio(pageWidth, pageHeight)
+                    aspectRatioCache[pageIndex] = widthToHeightRatio
 
-                    var renderWidth = targetWidthPx.coerceIn(MIN_RENDER_WIDTH_PX, MAX_RENDER_WIDTH_PX)
-                    var renderHeight = (renderWidth * ratio).roundToInt().coerceAtLeast(1)
-                    if (renderHeight > MAX_RENDER_HEIGHT_PX) {
-                        renderHeight = MAX_RENDER_HEIGHT_PX
-                        renderWidth = (renderHeight / ratio).roundToInt().coerceAtLeast(1)
-                    }
+                    val (renderWidth, renderHeight) = PdfPageUtils.computeRenderDimensions(
+                        pageWidth = pageWidth,
+                        pageHeight = pageHeight,
+                        targetWidthPx = targetWidthPx,
+                        minWidthPx = MIN_RENDER_WIDTH_PX,
+                        maxWidthPx = MAX_RENDER_WIDTH_PX,
+                        maxHeightPx = MAX_RENDER_HEIGHT_PX
+                    )
 
                     val bitmap = createBitmap(renderWidth, renderHeight)
                     bitmap.eraseColor(Color.WHITE)
                     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
 
                     bitmapCache.put(pageIndex, bitmap)
-                    bitmap to ratio
+                    bitmap to widthToHeightRatio
                 }
             } catch (_: SecurityException) {
                 null
@@ -280,9 +281,6 @@ class PdfDocumentController(context: Context) {
             ?: "Document.pdf"
     }
 
-    private fun computeAspectRatio(width: Int, height: Int): Float =
-        (height.toFloat() / width.toFloat().coerceAtLeast(1f)).coerceIn(0.35f, 3.5f)
-
     private fun PdfRenderer.closeQuietly() {
         try {
             close()
@@ -311,7 +309,7 @@ class PdfDocumentController(context: Context) {
     private companion object {
         val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         const val PDF_CACHE_DIR_NAME = "pdf_cache"
-        const val DEFAULT_PAGE_ASPECT_RATIO = 1.414f
+        const val DEFAULT_PAGE_ASPECT_RATIO = 0.707f
         const val MIN_RENDER_WIDTH_PX = 720
         const val MAX_RENDER_WIDTH_PX = 1440
         const val MAX_RENDER_HEIGHT_PX = 2400

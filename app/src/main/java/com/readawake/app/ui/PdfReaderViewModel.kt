@@ -10,7 +10,9 @@ import com.readawake.app.R
 import com.readawake.app.pdf.PdfDocumentController
 import com.readawake.app.pdf.PdfOpenResult
 import com.readawake.app.pdf.PdfReadingProgressStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +45,7 @@ class PdfReaderViewModel(application: Application) : AndroidViewModel(applicatio
     val nightModeEnabled: StateFlow<Boolean> = _nightModeEnabled.asStateFlow()
 
     private var openJob: Job? = null
+    private var prefetchJob: Job? = null
     private var openedUri: Uri? = null
 
     fun openPdf(uri: Uri) {
@@ -51,6 +54,7 @@ class PdfReaderViewModel(application: Application) : AndroidViewModel(applicatio
         }
         openedUri = uri
         openJob?.cancel()
+        prefetchJob?.cancel()
         _documentState.value = PdfReaderDocumentState.Loading
 
         openJob = viewModelScope.launch {
@@ -89,16 +93,27 @@ class PdfReaderViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun closePdf() {
         openJob?.cancel()
+        prefetchJob?.cancel()
         openedUri = null
         documentController.closeAsync()
         _documentState.value = PdfReaderDocumentState.Idle
     }
 
-    fun onPageSettled(documentUri: String, pageIndex: Int, pageCount: Int) {
+    fun onPageSettled(
+        documentUri: String,
+        pageIndex: Int,
+        pageCount: Int,
+        targetWidthPx: Int
+    ) {
         progressStore.saveLastPage(
             documentUri = documentUri,
             pageIndex = pageIndex,
             pageCount = pageCount
+        )
+        prefetchAdjacentPages(
+            currentPage = pageIndex,
+            pageCount = pageCount,
+            targetWidthPx = targetWidthPx
         )
     }
 
@@ -117,8 +132,31 @@ class PdfReaderViewModel(application: Application) : AndroidViewModel(applicatio
     suspend fun renderPage(pageIndex: Int, targetWidthPx: Int): Pair<Bitmap, Float>? =
         documentController.renderPage(pageIndex, targetWidthPx)
 
+    private fun prefetchAdjacentPages(
+        currentPage: Int,
+        pageCount: Int,
+        targetWidthPx: Int
+    ) {
+        if (pageCount <= 1 || targetWidthPx <= 0) return
+        prefetchJob?.cancel()
+        prefetchJob = viewModelScope.launch(Dispatchers.IO) {
+            val candidates = buildList {
+                if (currentPage in 0 until pageCount) add(currentPage)
+                if (currentPage + 1 < pageCount) add(currentPage + 1)
+                if (currentPage - 1 >= 0) add(currentPage - 1)
+            }
+            for (index in candidates) {
+                ensureActive()
+                if (documentController.getCachedBitmap(index) == null) {
+                    documentController.renderPage(index, targetWidthPx)
+                }
+            }
+        }
+    }
+
     override fun onCleared() {
         openJob?.cancel()
+        prefetchJob?.cancel()
         documentController.closeAsync()
         super.onCleared()
     }
